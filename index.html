@@ -1,376 +1,231 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LUMEN — Искусство Моды</title>
-<style>
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumen Chat</title>
+    <style>
+        :root {
+            --bg-color: #1e1e2e;
+            --chat-bg: #313244;
+            --user-msg: #6dd9d1;
+            --ai-msg: #f9e5bc;
+            --text-color: #ffffff;
+            --accent: #f5a623;
+        }
 
-  body {
-    font-family: 'Georgia', 'Times New Roman', serif;
-    background: #0a0a0a;
-    color: #f5f5f5;
-    line-height: 1.6;
-    overflow-x: hidden;
-  }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
 
-  /* ===== ШАПКА ===== */
-  header {
-    position: fixed;
-    top: 0;
-    width: 100%;
-    padding: 25px 60px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(10, 10, 10, 0.85);
-    backdrop-filter: blur(12px);
-    z-index: 100;
-    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-  }
+        header {
+            padding: 1rem 2rem;
+            background-color: #181825;
+            border-bottom: 1px solid #444;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-  .logo {
-    font-size: 28px;
-    letter-spacing: 8px;
-    font-weight: 400;
-    color: #d4af37;
-    text-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
-  }
+        h1 { margin: 0; font-size: 1.2rem; }
 
-  nav a {
-    color: #f5f5f5;
-    text-decoration: none;
-    margin-left: 40px;
-    font-size: 13px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    transition: color 0.3s;
-    font-family: 'Helvetica', sans-serif;
-  }
+        /* Выпадающий список модов */
+        .mod-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-  nav a:hover {
-    color: #d4af37;
-  }
+        label { font-weight: 600; font-size: 0.9rem; }
 
-  /* ===== HERO ===== */
-  .hero {
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    position: relative;
-    background:
-      radial-gradient(ellipse at center, rgba(212, 175, 55, 0.15) 0%, transparent 60%),
-      linear-gradient(135deg, #0a0a0a 0%, #1a1410 50%, #0a0a0a 100%);
-    overflow: hidden;
-  }
+        select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #555;
+            background-color: #2a2a3e;
+            color: white;
+            cursor: pointer;
+        }
 
-  .hero::before {
-    content: '';
-    position: absolute;
-    width: 600px;
-    height: 600px;
-    border: 1px solid rgba(212, 175, 55, 0.15);
-    border-radius: 50%;
-    animation: pulse 6s ease-in-out infinite;
-  }
+        /* Область чата */
+        #chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
 
-  .hero::after {
-    content: '';
-    position: absolute;
-    width: 400px;
-    height: 400px;
-    border: 1px solid rgba(212, 175, 55, 0.25);
-    border-radius: 50%;
-    animation: pulse 6s ease-in-out infinite 1.5s;
-  }
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
 
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); opacity: 0.5; }
-    50% { transform: scale(1.1); opacity: 1; }
-  }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-  .hero-content {
-    position: relative;
-    z-index: 2;
-    animation: fadeUp 1.5s ease-out;
-  }
+        .message.user {
+            align-self: flex-end;
+            background-color: var(--user-msg);
+            color: #000;
+            border-bottom-right-radius: 2px;
+        }
 
-  .hero h1 {
-    font-size: clamp(48px, 9vw, 120px);
-    font-weight: 400;
-    letter-spacing: 15px;
-    background: linear-gradient(135deg, #d4af37 0%, #f5e6a3 50%, #d4af37 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 20px;
-  }
+        .message.ai {
+            align-self: flex-start;
+            background-color: var(--ai-msg);
+            color: #333;
+            border-bottom-left-radius: 2px;
+        }
 
-  .hero p {
-    font-size: 16px;
-    letter-spacing: 6px;
-    text-transform: uppercase;
-    color: #b8b8b8;
-    font-family: 'Helvetica', sans-serif;
-  }
+        /* Ввод сообщения */
+        .input-area {
+            padding: 1rem 2rem;
+            background-color: #181825;
+            border-top: 1px solid #444;
+            display: flex;
+            gap: 10px;
+        }
 
-  .hero .subtitle {
-    margin-top: 40px;
-    font-style: italic;
-    letter-spacing: 2px;
-    text-transform: none;
-    font-size: 18px;
-    color: #d4af37;
-    opacity: 0.8;
-  }
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border-radius: 20px;
+            border: none;
+            background-color: #2a2a3e;
+            color: white;
+            outline: none;
+        }
 
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(40px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+        button {
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: none;
+            background-color: var(--accent);
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
 
-  /* ===== СЕКЦИИ ===== */
-  section {
-    padding: 120px 60px;
-  }
+        button:hover { background-color: #e69500; }
 
-  .section-title {
-    text-align: center;
-    margin-bottom: 80px;
-  }
-
-  .section-title h2 {
-    font-size: 42px;
-    font-weight: 400;
-    letter-spacing: 10px;
-    color: #d4af37;
-    margin-bottom: 20px;
-  }
-
-  .section-title .line {
-    width: 80px;
-    height: 1px;
-    background: #d4af37;
-    margin: 0 auto;
-  }
-
-  /* ===== КОЛЛЕКЦИИ ===== */
-  .collections {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 40px;
-    max-width: 1400px;
-    margin: 0 auto;
-  }
-
-  .card {
-    position: relative;
-    height: 500px;
-    overflow: hidden;
-    cursor: pointer;
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    transition: all 0.5s;
-  }
-
-  .card:hover {
-    border-color: #d4af37;
-    transform: translateY(-10px);
-    box-shadow: 0 20px 50px rgba(212, 175, 55, 0.2);
-  }
-
-  .card-img {
-    height: 100%;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 80px;
-    transition: transform 0.7s;
-  }
-
-  .card:nth-child(1) .card-img { background: linear-gradient(135deg, #1a0f2e, #4a1d6e); }
-  .card:nth-child(2) .card-img { background: linear-gradient(135deg, #2e1a0f, #6e4a1d); }
-  .card:nth-child(3) .card-img { background: linear-gradient(135deg, #0f1a2e, #1d4a6e); }
-  .card:nth-child(4) .card-img { background: linear-gradient(135deg, #2e0f1a, #6e1d4a); }
-
-  .card:hover .card-img {
-    transform: scale(1.08);
-  }
-
-  .card-overlay {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 40px 30px 30px;
-    background: linear-gradient(to top, rgba(0,0,0,0.95), transparent);
-  }
-
-  .card-overlay h3 {
-    font-size: 24px;
-    letter-spacing: 4px;
-    color: #d4af37;
-    margin-bottom: 8px;
-    font-weight: 400;
-  }
-
-  .card-overlay p {
-    font-size: 12px;
-    letter-spacing: 3px;
-    color: #b8b8b8;
-    text-transform: uppercase;
-    font-family: 'Helvetica', sans-serif;
-  }
-
-  /* ===== О LUMEN ===== */
-  .about {
-    background: linear-gradient(180deg, #0a0a0a, #12100c);
-    text-align: center;
-  }
-
-  .about-content {
-    max-width: 800px;
-    margin: 0 auto;
-  }
-
-  .about-content p {
-    font-size: 20px;
-    line-height: 2;
-    color: #c9c9c9;
-    font-style: italic;
-    margin-bottom: 30px;
-  }
-
-  .about-content .highlight {
-    color: #d4af37;
-    font-style: normal;
-    font-weight: bold;
-  }
-
-  /* ===== ФУТЕР ===== */
-  footer {
-    padding: 60px;
-    text-align: center;
-    border-top: 1px solid rgba(212, 175, 55, 0.2);
-    background: #050505;
-  }
-
-  footer .logo {
-    margin-bottom: 20px;
-    display: inline-block;
-  }
-
-  footer p {
-    color: #666;
-    font-size: 12px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    font-family: 'Helvetica', sans-serif;
-  }
-
-  /* ===== АДАПТИВ ===== */
-  @media (max-width: 768px) {
-    header { padding: 20px 25px; }
-    .logo { font-size: 20px; letter-spacing: 4px; }
-    nav a { margin-left: 15px; font-size: 10px; letter-spacing: 1px; }
-    section { padding: 80px 25px; }
-    .section-title h2 { font-size: 28px; letter-spacing: 5px; }
-    .hero h1 { letter-spacing: 8px; }
-  }
-</style>
+        /* Скроллбар */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e1e2e; }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+    </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">LUMEN</div>
-  <nav>
-    <a href="#collections">Коллекции</a>
-    <a href="#about">О нас</a>
-  </nav>
-</header>
+    <header>
+        <h1>Lumen Chat</h1>
+        <div class="mod-selector">
+            <label for="mod-select">Режим:</label>
+            <select id="mod-select">
+                <option value="">-- Выберите мод --</option>
+                <!-- Сюда JS добавит опции -->
+            </select>
+        </div>
+    </header>
 
-<!-- HERO -->
-<div class="hero">
-  <div class="hero-content">
-    <h1>LUMEN</h1>
-    <p>Искусство Моды · Осень-Зима 2025</p>
-    <p class="subtitle">«Свет рождается там, где заканчивается ткань»</p>
-  </div>
-</div>
-
-<!-- КОЛЛЕКЦИИ -->
-<section id="collections">
-  <div class="section-title">
-    <h2>КОЛЛЕКЦИИ</h2>
-    <div class="line"></div>
-  </div>
-
-  <div class="collections">
-    <div class="card">
-      <div class="card-img">✦</div>
-      <div class="card-overlay">
-        <h3>ЭФИР</h3>
-        <p>Невесомость и свет</p>
-      </div>
+    <div id="chat-container">
+        <!-- Сообщения будут появляться здесь -->
+        <div class="message ai">Привет! Я Lumen. Выбери режим в меню сверху и расскажи, чем могу помочь? 😊</div>
     </div>
 
-    <div class="card">
-      <div class="card-img">◈</div>
-      <div class="card-overlay">
-        <h3>ЗОЛОТО</h3>
-        <p>Роскошь деталей</p>
-      </div>
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Напиши что-нибудь..." autocomplete="off">
+        <button id="send-btn">Отправить</button>
     </div>
 
-    <div class="card">
-      <div class="card-img">❖</div>
-      <div class="card-overlay">
-        <h3>ТЕНЬ</h3>
-        <p>Минимализм форм</p>
-      </div>
-    </div>
+    <!-- Подключаем твой файл с модами -->
+    <script src="mods.js"></script>
+    
+    <script>
+        // --- ЛОГИКА ЧАТА ---
+        
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const modSelect = document.getElementById('mod-select');
 
-    <div class="card">
-      <div class="card-img">✧</div>
-      <div class="card-overlay">
-        <h3>ПЛАМЯ</h3>
-        <p>Страсть в движении</p>
-      </div>
-    </div>
-  </div>
-</section>
+        // 1. Заполняем выпадающий список модами из mods.js
+        if (typeof MODS !== 'undefined') {
+            Object.values(MODS).forEach(mod => {
+                const option = document.createElement('option');
+                option.value = mod.name; // Или mod.id, если нужно
+                option.textContent = mod.name;
+                modSelect.appendChild(option);
+            });
+        } else {
+            console.error('Файл mods.js не загружен или переменная MODS не найдена!');
+        }
 
-<!-- О НАС -->
-<section class="about" id="about">
-  <div class="section-title">
-    <h2>О LUMEN</h2>
-    <div class="line"></div>
-  </div>
+        // 2. Функция добавления сообщения в чат
+        function addMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', sender);
+            msgDiv.textContent = text;
+            chatContainer.appendChild(msgDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight; // Прокрутка вниз
+        }
 
-  <div class="about-content">
-    <p>
-      <span class="highlight">LUMEN</span> — это больше, чем мода. Это философия света,
-      воплощённая в каждой линии, каждом шве, каждом оттенке.
-    </p>
-    <p>
-      Мы создаём одежду для тех, кто видит красоту в простоте и силу — в деталях.
-      Наши коллекции — это диалог между классикой и современностью,
-      между роскошью и минимализмом.
-    </p>
-  </div>
-</section>
+        // 3. Обработка отправки (Enter или кнопка)
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
 
-<footer>
-  <div class="logo">LUMEN</div>
-  <p>© 2025 Lumen Fashion House · Все права защищены</p>
-</footer>
+            // Показываем сообщение пользователя
+            addMessage(text, 'user');
+            userInput.value = '';
 
+            // Имитация ответа AI (так как у нас пока нет реального API)
+            const selectedModName = modSelect.value;
+            
+            // Получаем промпт выбранного мода (упрощенно ищем по имени)
+            let currentPrompt = "Обычный помощник";
+            if (selectedModName && typeof MODS !== 'undefined') {
+                const mod = Object.values(MODS).find(m => m.name === selectedModName);
+                if (mod) currentPrompt = mod.prompt;
+            }
+
+            // Задержка для эффекта "печатания"
+            setTimeout(() => {
+                let responseText = `Я сейчас в режиме: "${selectedModName}".\n\nТы написал: "${text}".\n\n(Здесь будет реальный ответ от нейросети, когда подключим API)`;
+                
+                if (selectedModName === "Весёлый шутник") {
+                    responseText = `Йоу! Ты сказал "\${text}"! 😎\nЯ в режиме шутника, так что слушай: жизнь слишком коротка, чтобы не улыбаться. Ха-ха! 😄`;
+                } else if (selectedModName === "Пират") {
+                    responseText = `Аррр! Получил твой сигнал, юнга! "\${text}" — это ценные сведения! Клянусь килем, я разберусь с этим! 🏴‍☠️`;
+                } else if (selectedModName === "Детектив") {
+                    responseText = `Итак, факты: пользователь произнес "\${text}".\nЧто мы имеем? Зацепка есть. Следуем за логикой... 🧐`;
+                }
+
+                addMessage(responseText, 'ai');
+            }, 800);
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
 </body>
 </html>
